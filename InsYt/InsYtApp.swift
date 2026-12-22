@@ -17,7 +17,7 @@ struct WebView: UIViewRepresentable {
             let endpoint = NWEndpoint.hostPort(
                 host: NWEndpoint.Host(ProxyConfig.host),
                 port: NWEndpoint.Port(integerLiteral: UInt16(ProxyConfig.port)))
-            store.proxyConfigurations = [ProxyConfiguration(httpCONNECTProxy: endpoint)]
+            store.proxyConfigurations = [ProxyConfiguration(socksv5Proxy: endpoint)]
         }
         config.websiteDataStore = store
         let webView = WKWebView(frame: .zero, configuration: config)
