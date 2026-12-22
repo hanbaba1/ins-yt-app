@@ -13,12 +13,10 @@ struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         let store = WKWebsiteDataStore.default()
-        if ProxyConfig.host != "tramway.proxy.rlwy.net" {
             let endpoint = NWEndpoint.hostPort(
                 host: NWEndpoint.Host(ProxyConfig.host),
                 port: NWEndpoint.Port(integerLiteral: UInt16(ProxyConfig.port)))
             store.proxyConfigurations = [ProxyConfiguration(socksv5Proxy: endpoint)]
-        }
         config.websiteDataStore = store
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
