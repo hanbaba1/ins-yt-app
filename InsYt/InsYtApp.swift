@@ -28,6 +28,46 @@ struct WebView: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
+
+struct BrowserTab: View {
+    @State private var address = "https://cn.pornhub.com/"
+    @State private var current = URL(string: "https://cn.pornhub.com/")!
+    let sites = [
+        ("Pornhub", "https://cn.pornhub.com/"),
+        ("XVideos", "https://www.xvideos.com/"),
+        ("XNXX", "https://www.xnxx.com/"),
+        ("SpankBang", "https://spankbang.com/"),
+        ("xHamster", "https://xhamster.com/"),
+        ("Google", "https://www.google.com/"),
+    ]
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack {
+                TextField("输入网址", text: $address)
+                    .textFieldStyle(.roundedBorder)
+                    .autocapitalization(.none)
+                    .keyboardType(.URL)
+                Button("打开") {
+                    var text = address.trimmingCharacters(in: .whitespaces)
+                    if !text.hasPrefix("http") { text = "https://" + text }
+                    if let url = URL(string: text) { current = url }
+                }
+            }.padding(.horizontal, 8)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(sites, id: \.0) { site in
+                        Button(site.0) {
+                            address = site.1
+                            current = URL(string: site.1)!
+                        }.buttonStyle(.bordered)
+                    }
+                }.padding(.horizontal, 8)
+            }
+            WebView(url: current).id(current.absoluteString)
+        }
+    }
+}
+
 struct ContentView: View {
     var body: some View {
         TabView {
@@ -41,6 +81,8 @@ struct ContentView: View {
                 .tabItem { Label("WhatsApp", systemImage: "message") }
             WebView(url: URL(string: "https://web.telegram.org/")!)
                 .tabItem { Label("Telegram", systemImage: "paperplane") }
+            BrowserTab()
+                .tabItem { Label("浏览器", systemImage: "safari") }
         }
     }
 }
