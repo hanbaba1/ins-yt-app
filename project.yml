@@ -12,7 +12,7 @@ targets:
     info:
       path: InsYt/Info.plist
       properties:
-        CFBundleDisplayName: Ins油管
+        CFBundleDisplayName: Z
         UILaunchStoryboardName: ""
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
@@ -23,5 +23,6 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
