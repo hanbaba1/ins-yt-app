@@ -4,8 +4,8 @@ import Network
 
 // Proxy server (Railway TCP proxy). Filled in after deployment.
 enum ProxyConfig {
-    static let host = "tramway.proxy.rlwy.net"
-    static let port = 37282
+    static let host = "switchyard.proxy.rlwy.net"
+    static let port = 44425
 }
 
 struct WebView: UIViewRepresentable {
