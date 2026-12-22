@@ -14,6 +14,7 @@ targets:
       properties:
         CFBundleDisplayName: Z
         UILaunchStoryboardName: ""
+        CFBundleIconFiles: [AppIcon60x60@2x, AppIcon60x60@3x]
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
     settings:
