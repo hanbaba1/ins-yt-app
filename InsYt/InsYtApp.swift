@@ -6,6 +6,10 @@ import Network
 enum ProxyConfig {
     static let host = "switchyard.proxy.rlwy.net"
     static let port = 44425
+    // HTTP API for subscription updates. Fill in the Railway public domain
+    // of proxy-server after enabling it (Settings -> Networking -> Generate Domain).
+    static let apiBase = "https://proxy-server-production-a975b641.up.railway.app"
+    static let apiToken = "93fa270f9b2b67aaf562b3f76b4bc7e3"
 }
 
 struct WebView: UIViewRepresentable {
@@ -66,6 +70,85 @@ struct BrowserTab: View {
     }
 }
 
+struct SubscriptionTab: View {
+    @AppStorage("subURL") private var subURL = ""
+    @AppStorage("apiBase") private var apiBase = ProxyConfig.apiBase
+    @State private var status = ""
+    @State private var busy = false
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section(header: Text("机场订阅")) {
+                    TextField("粘贴订阅链接", text: $subURL)
+                        .autocapitalization(.none)
+                        .keyboardType(.URL)
+                        .disableAutocorrection(true)
+                    Button(busy ? "接入中…" : "接入订阅") {
+                        submit(path: "/subscribe", body: ["url": subURL])
+                    }.disabled(busy || subURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button("恢复免费节点") {
+                        submit(path: "/reset", body: [:])
+                    }.disabled(busy)
+                }
+                Section(header: Text("状态")) {
+                    Text(status.isEmpty ? "填订阅点接入，服务器自动拉节点选最快" : status)
+                        .font(.footnote)
+                    Button("查看当前节点") { checkStatus() }.disabled(busy)
+                }
+                Section(header: Text("服务器地址（一般不用改）")) {
+                    TextField("API 地址", text: $apiBase)
+                        .autocapitalization(.none)
+                        .keyboardType(.URL)
+                        .disableAutocorrection(true)
+                }
+            }
+            .navigationTitle("订阅")
+        }
+    }
+
+    func submit(path: String, body: [String: String]) {
+        guard let url = URL(string: apiBase + path) else { status = "服务器地址不对"; return }
+        busy = true; status = "正在拉订阅…"
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(ProxyConfig.apiToken, forHTTPHeaderField: "X-Token")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        req.timeoutInterval = 60
+        URLSession.shared.dataTask(with: req) { data, _, error in
+            DispatchQueue.main.async {
+                busy = false
+                if let error = error { status = "连不上服务器：" + error.localizedDescription; return }
+                if let data = data,
+                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    if obj["ok"] as? Bool == true {
+                        status = (obj["message"] as? String) ?? "好了"
+                    } else {
+                        status = (obj["error"] as? String) ?? "失败"
+                    }
+                } else { status = "服务器返回看不懂" }
+            }
+        }.resume()
+    }
+
+    func checkStatus() {
+        guard let url = URL(string: apiBase + "/status") else { return }
+        busy = true
+        URLSession.shared.dataTask(with: url) { data, _, error in
+            DispatchQueue.main.async {
+                busy = false
+                if let error = error { status = "连不上服务器：" + error.localizedDescription; return }
+                if let data = data,
+                   let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    let src = (obj["source"] as? String) == "subscription" ? "你的订阅" : "免费节点"
+                    status = "当前：\(src)，\(obj["nodes"] ?? 0) 个节点"
+                }
+            }
+        }.resume()
+    }
+}
+
 struct ContentView: View {
     var body: some View {
         TabView {
@@ -81,6 +164,8 @@ struct ContentView: View {
                 .tabItem { Label("Telegram", systemImage: "paperplane") }
             BrowserTab()
                 .tabItem { Label("浏览器", systemImage: "safari") }
+            SubscriptionTab()
+                .tabItem { Label("订阅", systemImage: "gearshape") }
         }
     }
 }
